@@ -10,7 +10,7 @@ import {
   UserIcon,
 } from 'lucide-react'
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Logo } from '../brand/logo'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { InnerContainer } from './page-container'
@@ -30,17 +30,19 @@ const PROFILE_MENU = [
 export default function Header() {
   const { data: session } = authClient.useSession()
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
+  const [lastCategory, setLastCategory] = useState<string | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
 
-  const lastCategoryRef = useRef<string | null>(null)
-  if (activeCategory !== null) lastCategoryRef.current = activeCategory
-  const displayData = NAV_CATEGORIES.find(c => c.label === lastCategoryRef.current)
+  const displayData = NAV_CATEGORIES.find((category) => category.label === lastCategory)
 
   return (
     <>
       <header
         className="sticky top-0 z-50 border-b border-border bg-background"
         onMouseLeave={() => setActiveCategory(null)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setActiveCategory(null)
+        }}
       >
         {/* ── Desktop Line 1: Gender / Logo / Icons ─── */}
         <InnerContainer className="relative hidden h-12 items-center md:flex">
@@ -136,8 +138,12 @@ export default function Header() {
         <InnerContainer className="hidden h-12 items-center justify-between md:flex">
           <nav className="flex items-center gap-8" aria-label="Categorias">
             {NAV_CATEGORIES.map(cat => (
-              <button key={cat.label}
-                onMouseEnter={() => setActiveCategory(cat.label)}
+              <Link key={cat.label}
+                href={cat.href}
+                onMouseEnter={() => {
+                  setLastCategory(cat.label)
+                  setActiveCategory(cat.label)
+                }}
                 className={cn(
                   'relative pb-px text-sm transition-colors',
                   activeCategory === cat.label
@@ -145,7 +151,7 @@ export default function Header() {
                     : 'text-muted-foreground hover:text-foreground',
                 )}>
                 {cat.label}
-              </button>
+              </Link>
             ))}
           </nav>
 

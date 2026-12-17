@@ -64,7 +64,7 @@ O público-alvo são mulheres e homens entre 30–50 anos, classes A/B, que valo
 
 | Feature                  | Descrição                                                                                                 |
 | ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| **Páginas de categoria** | Grid de produtos com slug dinâmico. 6 categorias seedadas (24 produtos, 106+ variantes).                  |
+| **Páginas de categoria** | Grid de produtos com slug dinâmico. A coleção inclui Novidades, Outono, Férias e Básicos. |
 | **Filtro por gênero**    | Páginas `/gender/[feminino\|masculino\|unissex]` com query direta no banco por enum.                      |
 | **Filtros avançados**    | Cor, faixa de preço e avaliação mínima via **nuqs**. Sem botão "Aplicar" — debounce de 500ms.             |
 | **Paginação**            | 12 produtos por página. Navegação preserva todos os filtros ativos na URL.                                |
@@ -161,7 +161,7 @@ src/
 ├── db/
 │   ├── index.ts              # Drizzle client (pg pool)
 │   ├── schema.ts             # Todas as tabelas + relations declaradas
-│   └── seed.ts               # 6 categorias, 24 produtos, 106+ variantes
+│   └── seed.ts               # 4 categorias, 8 produtos e 28 variantes da coleção
 │
 ├── helpers/
 │   ├── cart.ts               # Cálculo de totais do carrinho
@@ -221,9 +221,11 @@ GOOGLE_CLIENT_SECRET="seu-google-client-secret"
 # Aplicar schema ao banco
 pnpm drizzle-kit push
 
-# Popular com dados de exemplo (6 categorias, 24 produtos)
+# Cadastrar a coleção Âmbar e arquivar o catálogo de exemplo anterior
 pnpm tsx --env-file=.env src/db/seed.ts
 ```
+
+O seed usa os slugs para criar ou atualizar a coleção em uma transação. O arquivamento preserva as referências de pedidos, carrinhos e favoritos.
 
 ### 4. Inicie o servidor de desenvolvimento
 

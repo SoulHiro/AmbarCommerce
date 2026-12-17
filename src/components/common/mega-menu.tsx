@@ -33,13 +33,13 @@ export function MegaMenu({ activeCategory, displayData }: MegaMenuProps) {
                 </span>
                 <ul className="flex flex-col gap-3">
                   {col.items.map(item => (
-                    <li key={item}>
+                    <li key={item.href}>
                       <Link
-                        href="#"
+                        href={item.href}
                         tabIndex={activeCategory ? 0 : -1}
                         className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                       >
-                        {item}
+                        {item.label}
                       </Link>
                     </li>
                   ))}
@@ -51,24 +51,21 @@ export function MegaMenu({ activeCategory, displayData }: MegaMenuProps) {
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
               <Image
                 src={displayData.spotlight.image}
-                alt={displayData.spotlight.title}
+                alt=""
                 fill
                 className="object-cover object-center"
                 sizes="288px"
               />
             </div>
-            <span className="mt-3 text-[0.6rem] font-semibold uppercase tracking-widest text-primary">
-              {displayData.spotlight.badge}
-            </span>
-            <h4 className="font-heading mt-1 text-sm font-semibold leading-snug">
+            <p className="font-heading mt-3 text-sm font-semibold leading-snug">
               {displayData.spotlight.title}
-            </h4>
+            </p>
             <Link
-              href="#"
+              href={displayData.href}
               tabIndex={activeCategory ? 0 : -1}
               className="mt-3 text-sm text-muted-foreground transition-colors hover:text-primary"
             >
-              Compre agora
+              Ver coleção
             </Link>
           </div>
         </InnerContainer>

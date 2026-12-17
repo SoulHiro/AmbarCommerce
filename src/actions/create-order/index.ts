@@ -16,12 +16,15 @@ export const createOrder = async (input: CreateOrderInput) => {
     where: eq(cartTable.userId, session.user.id),
     with: {
       items: {
-        with: { productVariant: true },
+        with: { productVariant: { with: { product: { columns: { archivedAt: true } } } } },
       },
     },
   })
 
   if (!cart || cart.items.length === 0) throw new Error('Cart is empty')
+  if (cart.items.some(({ productVariant }) => productVariant.product.archivedAt)) {
+    throw new Error('Remova do carrinho as peças que saíram da coleção.')
+  }
 
   const totalInCents = cart.items.reduce(
     (sum, item) => sum + item.productVariant.priceInCents * item.quantity,

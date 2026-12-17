@@ -19,10 +19,11 @@ export const addProductToCart = async (data: AddProductToCartSchema) => {
   const productVariant = await db.query.productVariantTable.findFirst({
     where: (productVariant, { eq }) =>
       eq(productVariant.id, data.productVariantId),
+    with: { product: { columns: { archivedAt: true } } },
   })
 
-  if (!productVariant) {
-    throw new Error('Product variant not found')
+  if (!productVariant || productVariant.product.archivedAt) {
+    throw new Error('Esta peça não está disponível.')
   }
 
   const cart = await db.query.cartTable.findFirst({
@@ -42,9 +43,11 @@ export const addProductToCart = async (data: AddProductToCartSchema) => {
   }
 
   const cartItem = await db.query.cartItemTable.findFirst({
-    where: (cartItem, { eq }) =>
-      eq(cartItem.cartId, cartId) &&
-      eq(cartItem.productVariantId, data.productVariantId),
+    where: (cartItem, { and, eq }) =>
+      and(
+        eq(cartItem.cartId, cartId),
+        eq(cartItem.productVariantId, data.productVariantId),
+      ),
   })
 
   if (cartItem) {

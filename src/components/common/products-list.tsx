@@ -26,7 +26,7 @@ export const ProductList = ({
     <div className="space-y-6">
       {(title || seeAllHref) && (
         <div className="flex items-center justify-between">
-          {title && <h3 className="font-heading text-lg font-semibold">{title}</h3>}
+          {title && <h2 className="font-heading text-lg font-semibold">{title}</h2>}
           {seeAllHref && (
             <Link
               href={seeAllHref}

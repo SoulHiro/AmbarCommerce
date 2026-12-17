@@ -16,7 +16,7 @@ export function CategoryGrid({ title, categories }: CategoryGridProps) {
   return (
     <div className="space-y-6">
       {title && (
-        <h3 className="font-heading text-center text-lg font-semibold">{title}</h3>
+        <h2 className="font-heading text-center text-lg font-semibold">{title}</h2>
       )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -28,12 +28,12 @@ export function CategoryGrid({ title, categories }: CategoryGridProps) {
           >
             <Image
               src={cat.image}
-              alt={cat.name}
+              alt=""
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105"
               sizes="(max-width: 768px) 50vw, 25vw"
             />
-            <div className="absolute inset-0 bg-black/25 transition-colors group-hover:bg-black/35" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-4">
               <span className="text-sm font-medium tracking-wide text-white">
                 {cat.name}

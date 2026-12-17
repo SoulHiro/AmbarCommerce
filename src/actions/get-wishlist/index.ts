@@ -20,5 +20,5 @@ export const getWishlist = async () => {
     orderBy: [desc(wishlistTable.createdAt)],
   })
 
-  return rows.map(r => r.product)
+  return rows.map(({ product }) => product).filter(({ archivedAt }) => archivedAt === null)
 }

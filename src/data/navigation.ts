@@ -1,60 +1,58 @@
-interface NavColumn { title: string; items: string[] }
-export interface NavCategory {
+import { COLLECTION_PRODUCTS } from './collection-products'
+import { COLLECTIONS } from './collections'
+
+interface NavLink {
   label: string
-  columns: NavColumn[]
-  spotlight: { image: string; badge: string; title: string }
+  href: string
 }
 
-export const NAV_CATEGORIES: NavCategory[] = [
-  {
-    label: 'Novidades',
+interface NavColumn {
+  title: string
+  items: NavLink[]
+}
+
+export interface NavCategory extends NavLink {
+  columns: NavColumn[]
+  spotlight: { image: string; title: string }
+}
+
+const spotlightTitles = {
+  novidades: 'Bolsa Sela',
+  ferias: 'Linho para dias de sol',
+  outono: 'Lã, couro e cognac',
+  basicos: 'Tricô para todo dia',
+} satisfies Record<(typeof COLLECTIONS)[number]['slug'], string>
+
+export const NAV_CATEGORIES: NavCategory[] = COLLECTIONS.map(
+  ({ slug, name, image }) => ({
+    label: name,
+    href: `/category/${slug}`,
     columns: [
-      { title: 'Roupas', items: ['Vestidos', 'Blusas', 'Calças', 'Saias', 'Jaquetas'] },
-      { title: 'Calçados', items: ['Sandálias', 'Botas', 'Mocassins', 'Oxford'] },
-      { title: 'Acessórios', items: ['Bolsas', 'Cintos', 'Bijuterias', 'Lenços'] },
+      {
+        title: 'Peças da coleção',
+        items: COLLECTION_PRODUCTS.filter(
+          (product) => product.category === slug
+        ).map((product) => ({
+          label: product.name,
+          href: `/products/${product.slug}`,
+        })),
+      },
+      {
+        title: 'Outras coleções',
+        items: COLLECTIONS.filter((collection) => collection.slug !== slug).map(
+          (collection) => ({
+            label: collection.name,
+            href: `/category/${collection.slug}`,
+          })
+        ),
+      },
     ],
-    spotlight: { image: '/images/banner.webp', badge: 'Destaque', title: 'Coleção Outono 2025' },
-  },
-  {
-    label: 'Férias',
-    columns: [
-      { title: 'Praia', items: ['Biquínis', 'Saídas de Praia', 'Camisas de Linho'] },
-      { title: 'Cidade', items: ['Vestidos Leves', 'Sandálias Planas', 'Óculos de Sol'] },
-      { title: 'Malas & Bolsas', items: ['Sacolas', 'Mochilas', 'Nécessaires'] },
-    ],
-    spotlight: { image: '/images/banner.webp', badge: 'Destaque', title: 'Verão que não acaba' },
-  },
-  {
-    label: 'Outono',
-    columns: [
-      { title: 'Casacos', items: ['Trench Coats', 'Blazers', 'Cardigans', 'Parkas'] },
-      { title: 'Malharia', items: ['Suéteres', 'Cachecóis', 'Luvas', 'Gorros'] },
-      { title: 'Calçados', items: ['Botas de Cano Alto', 'Chelsea', 'Loafers'] },
-    ],
-    spotlight: { image: '/images/banner.webp', badge: 'Destaque', title: 'Lã, couro e cognac' },
-  },
-  {
-    label: 'Básicos',
-    columns: [
-      { title: 'Feminino', items: ['Camisetas', 'Regatas', 'Calças Retas', 'Leggings'] },
-      { title: 'Masculino', items: ['Polos', 'Camisetas Brancas', 'Chinos'] },
-      { title: 'Unissex', items: ['Moletons', 'Jeans', 'Tênis Brancos'] },
-    ],
-    spotlight: { image: '/images/banner.webp', badge: 'Destaque', title: 'O armário que nunca erra' },
-  },
-  {
-    label: 'Sale',
-    columns: [
-      { title: 'Até 30% off', items: ['Blusas', 'Saias', 'Acessórios'] },
-      { title: 'Até 50% off', items: ['Jaquetas', 'Calçados', 'Bolsas'] },
-      { title: 'Até 70% off', items: ['Peças únicas', 'Últimas unidades'] },
-    ],
-    spotlight: { image: '/images/banner.webp', badge: 'Destaque', title: 'Até 70% de desconto' },
-  },
-]
+    spotlight: { image, title: spotlightTitles[slug] },
+  })
+)
 
 export const GENDER_LINKS = [
-  { label: 'Mulher',   href: '/gender/feminino'  },
-  { label: 'Homem',    href: '/gender/masculino' },
-  { label: 'Todos',    href: '/gender/unissex'   },
+  { label: 'Mulher', href: '/gender/feminino' },
+  { label: 'Homem', href: '/gender/masculino' },
+  { label: 'Todos', href: '/products' },
 ]

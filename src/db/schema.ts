@@ -136,6 +136,7 @@ export const productTable = pgTable('product', {
   slug: text().notNull().unique(),
   description: text().notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
 })
 
 export const productRelations = relations(productTable, ({ one, many }) => ({

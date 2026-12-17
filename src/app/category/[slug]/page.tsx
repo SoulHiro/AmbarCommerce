@@ -11,7 +11,8 @@ import { categoryTable, db, productTable } from '@/db'
 import { formatCentsToBRL } from '@/helpers/money'
 import { paginate } from '@/helpers/pagination'
 import { auth } from '@/lib/auth'
-import { eq } from 'drizzle-orm'
+import { activeProduct } from '@/lib/dal/catalog'
+import { and, eq } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 
@@ -39,7 +40,7 @@ const CategoryPage = async ({ params, searchParams }: CategoryPageProps) => {
 
   // Carrega todos os produtos da categoria com variantes
   let products = await db.query.productTable.findMany({
-    where: eq(productTable.categoryId, category.id),
+    where: and(activeProduct, eq(productTable.categoryId, category.id)),
     with: { variants: true },
   })
 

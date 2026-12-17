@@ -11,7 +11,8 @@ import { db, productTable } from '@/db'
 import { formatCentsToBRL } from '@/helpers/money'
 import { paginate } from '@/helpers/pagination'
 import { auth } from '@/lib/auth'
-import { eq } from 'drizzle-orm'
+import { activeProduct } from '@/lib/dal/catalog'
+import { and, eq } from 'drizzle-orm'
 import { XIcon } from 'lucide-react'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -44,7 +45,7 @@ const GenderPage = async ({ params, searchParams }: GenderPageProps) => {
   const isAuthenticated = !!session?.user
 
   let products = await db.query.productTable.findMany({
-    where: eq(productTable.gender, gender as Gender),
+    where: and(activeProduct, eq(productTable.gender, gender as Gender)),
     with: { variants: true },
   })
 

@@ -5,8 +5,10 @@ import { InnerContainer } from './page-container'
 
 interface EditorialBannerProps {
   image: string
+  imageClassName?: string
   eyebrow?: string
   title: string
+  headingLevel?: 'h1' | 'h2'
   href?: string
   linkLabel?: string
   align?: 'left' | 'right'
@@ -16,8 +18,10 @@ interface EditorialBannerProps {
 
 export function EditorialBanner({
   image,
+  imageClassName,
   eyebrow,
   title,
+  headingLevel: Heading = 'h2',
   href = '/products',
   linkLabel = 'Explorar coleção',
   align = 'left',
@@ -30,10 +34,10 @@ export function EditorialBanner({
     <section className={cn('bg-muted relative min-h-[520px] overflow-hidden', className)}>
       <Image
         src={image}
-        alt={title}
+        alt=""
         fill
         priority={priority}
-        className="object-cover object-center"
+        className={cn('object-cover object-center', imageClassName)}
         sizes="100vw"
       />
 
@@ -58,9 +62,9 @@ export function EditorialBanner({
                 {eyebrow}
               </span>
             )}
-            <h2 className="font-heading mt-2 text-3xl leading-snug font-semibold text-white md:text-4xl">
+            <Heading className="font-heading mt-2 text-3xl leading-snug font-semibold text-white md:text-4xl">
               {title}
-            </h2>
+            </Heading>
             {href && (
               <Link
                 href={href}

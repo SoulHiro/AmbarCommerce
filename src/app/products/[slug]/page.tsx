@@ -9,6 +9,7 @@ import { db } from '@/db'
 import { productTable } from '@/db/schema'
 import { formatCentsToBRL } from '@/helpers/money'
 import { auth } from '@/lib/auth'
+import { activeProduct } from '@/lib/dal/catalog'
 import { and, eq, ne } from 'drizzle-orm'
 import {
   PlusIcon,
@@ -33,7 +34,7 @@ const ProductPage = async ({ params, searchParams }: ProductPageProps) => {
 
   const [product, session, wishlistIds] = await Promise.all([
     db.query.productTable.findFirst({
-      where: eq(productTable.slug, slug),
+      where: and(activeProduct, eq(productTable.slug, slug)),
       with: { variants: true, category: true },
     }),
     auth.api.getSession({ headers: await headers() }),
@@ -58,7 +59,14 @@ const ProductPage = async ({ params, searchParams }: ProductPageProps) => {
   }))
 
   // Tamanhos únicos ordenados
-  const sizes = [...new Set(product.variants.map(v => v.size).filter(Boolean))]
+  const clothingSizes = ['PP', 'P', 'M', 'G', 'GG', 'XGG']
+  const sizes = [...new Set(product.variants.flatMap((variant) => variant.size ? [variant.size] : []))]
+    .sort((a, b) => {
+      if (clothingSizes.includes(a) && clothingSizes.includes(b)) {
+        return clothingSizes.indexOf(a) - clothingSizes.indexOf(b)
+      }
+      return a.localeCompare(b, 'pt-BR', { numeric: true })
+    })
 
   const dimensions: Parameters<typeof VariantSelector>[0]['dimensions'] = [
     {
@@ -74,21 +82,22 @@ const ProductPage = async ({ params, searchParams }: ProductPageProps) => {
       key: 'tamanho',
       label: 'Tamanho',
       type: 'pill' as const,
-      options: sizes.map(s => ({ value: s!, label: s! })),
+      options: sizes.map((size) => ({ value: size, label: size })),
     })
   }
 
   // Variante ativa: cor + tamanho opcional
-  const activeVariant =
-    product.variants.find(v => v.color === cor && (!tamanho || v.size === tamanho))
-    ?? product.variants.find(v => v.color === cor)
-    ?? product.variants[0]
+  const selectedColor = colorOptions.find(({ value }) => value === cor)?.value ?? colorOptions[0].value
+  const colorVariants = product.variants.filter(({ color }) => color === selectedColor)
+  const selectedSize = tamanho ?? sizes[0]
+  const activeVariant = colorVariants.find(({ size }) => size === selectedSize) ?? colorVariants[0]
 
   const installmentPrice = formatCentsToBRL(Math.round(activeVariant.priceInCents / 3))
 
   // Produtos relacionados: mesma categoria, diferente produto, máx 4
   const related = await db.query.productTable.findMany({
     where: and(
+      activeProduct,
       eq(productTable.categoryId, product.categoryId),
       ne(productTable.id, product.id),
     ),

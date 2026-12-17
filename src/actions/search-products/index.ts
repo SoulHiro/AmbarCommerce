@@ -2,7 +2,8 @@
 
 import { db } from '@/db'
 import { productTable } from '@/db/schema'
-import { ilike, or } from 'drizzle-orm'
+import { activeProduct } from '@/lib/dal/catalog'
+import { and, ilike, or } from 'drizzle-orm'
 
 export type SearchResult = {
   id: string
@@ -18,9 +19,12 @@ export const searchProducts = async (query: string): Promise<SearchResult[]> => 
   if (!q) return []
 
   const results = await db.query.productTable.findMany({
-    where: or(
-      ilike(productTable.name, `%${q}%`),
-      ilike(productTable.description, `%${q}%`),
+    where: and(
+      activeProduct,
+      or(
+        ilike(productTable.name, `%${q}%`),
+        ilike(productTable.description, `%${q}%`),
+      ),
     ),
     with: {
       variants: { limit: 1 },

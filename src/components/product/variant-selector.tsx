@@ -35,8 +35,7 @@ export function VariantSelector({ dimensions }: VariantSelectorProps) {
   return (
     <div className="flex flex-col gap-6">
       {dimensions.map(dim => {
-        const activeValue  = searchParams.get(dim.key) ?? dim.options[0]?.value
-        const activeOption = dim.options.find(o => o.value === activeValue) ?? dim.options[0]
+        const activeOption = dim.options.find(o => o.value === searchParams.get(dim.key)) ?? dim.options[0]
 
         return (
           <div key={dim.key} className="flex flex-col gap-3">
@@ -54,7 +53,7 @@ export function VariantSelector({ dimensions }: VariantSelectorProps) {
 
             <div className="flex flex-wrap gap-3">
               {dim.options.map(option => {
-                const isActive = activeValue === option.value
+                const isActive = activeOption?.value === option.value
 
                 if (dim.type === 'swatch') {
                   return (
@@ -62,6 +61,7 @@ export function VariantSelector({ dimensions }: VariantSelectorProps) {
                       key={option.value}
                       href={buildHref(dim.key, option.value)}
                       scroll={false}
+                      aria-current={isActive ? 'true' : undefined}
                       className={cn(
                         'relative h-10 w-10 cursor-pointer overflow-hidden ring-offset-background transition-all',
                         isActive
@@ -74,6 +74,7 @@ export function VariantSelector({ dimensions }: VariantSelectorProps) {
                           fill
                           src={option.imageUrl}
                           alt={option.label}
+                          sizes="40px"
                           className="object-cover object-center"
                         />
                       )}
@@ -86,6 +87,7 @@ export function VariantSelector({ dimensions }: VariantSelectorProps) {
                     key={option.value}
                     href={buildHref(dim.key, option.value)}
                     scroll={false}
+                    aria-current={isActive ? 'true' : undefined}
                     className={cn(
                       'cursor-pointer border px-3 py-1.5 text-xs transition-colors',
                       isActive
